@@ -238,7 +238,6 @@ class TestSQLQuery(TestCase):
                     sql_query(invalid)
 
 
-# TODO: single query fails
 class TestSemanticFilterParser(TestCase):
     
     def test_simple_query(self):

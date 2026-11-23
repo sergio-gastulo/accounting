@@ -8,7 +8,7 @@ It's okay if most of them are just wrappers.
 from pathlib import Path
 
 from pkg.classes.context import ctx
-from pkg.coreutils.file import open_file_with_editor
+from pkg.coreutils.file import file_open
 
 
 def fopen(p : Path) -> None:
@@ -20,7 +20,7 @@ def fopen(p : Path) -> None:
     p
         Path to be opened.
     """
-    open_file_with_editor(p, ctx.editor, opendir=True)
+    file_open(p, ctx.editor, opendir=True)
 
 
 def convert_currency(

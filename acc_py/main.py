@@ -4,7 +4,6 @@ from pathlib import Path
 from pkg.classes.context import ctx
 
 from pkg.coreutils.help import acccli
-from pkg.coreutils.file import fimport, fexport
 from pkg.coreutils.parser.dates import (parse_date as pdate,
                                         parse_period as pperiod)
 from pkg.interfaces.independent import (fopen,

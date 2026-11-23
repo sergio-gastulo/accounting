@@ -17,7 +17,7 @@ PYTHON_MODULE = PythonModule("acc_py", "pkg")
 PROJECT_DIRECTORY = (Path(__file__)
                      .parent   # coreutils
                      .parent   # pkg
-                     .parent   # acc_pys
+                     .parent   # acc_py
                      .parent)  # project
 
 # directories to save files to

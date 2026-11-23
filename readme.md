@@ -65,11 +65,11 @@ Check [fields-example.json](/config/fields-example.json) for an up-to-date examp
 
 ## **TODO**
 - date parsing could allow: `date.month = foo`-like filtering.
-- build a simple `plot` -- let us run our own queries. This function should cover the cases
-	* df has [currency, date] | [date, currency] index
-	* df has date index, and n columns of currency
 - `Currency` and `Category` should be new exposed clases that have internal connections to db.
 - definitely easier category manipulation in general (ORM insert delete update category from fields.json)
+- `Entity.list_all()` could be a good way of tracking state: objects that are incomplete to be completed.
+- `convcurr` debería depender de `Conversion` (or maybe intermediate class).
+- `plot` should be part of RecordAccessor
 
 - expose all parsers with "p" prefix (e.g. parse_date -> pdate).
 - Increase number of configurations to be propagated across the entire codebase.
@@ -83,7 +83,6 @@ TODOs that would be useful if this project became an application for other peopl
 - Provide toy files as examples.
 - Provide support for configuring paths from Command Line (probably openning File Browser?).
 - When returning dataframe, pd.to_datetime should be called to cast dates automatically (i.e., fix bug on datetime calls and csv casting) (I haven't reproduced this in a while tbh).
-
 
 ### Need to elaborate
 - Flush to stdout so terminal does not polute with user input validation. 

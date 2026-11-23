@@ -24,16 +24,6 @@ def patchf(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)
 
 
-@skip(reason="TODO: ")
-class TestEarlyReturn(TestCase):
-    pass
-
-@skip(reason="TODO: ")
-class TestTypeCheck(TestCase):
-    pass
-
-
-
 class TestMainLoop(TestCase):
 
     def test_uinput_provided_parses_immediately(self):

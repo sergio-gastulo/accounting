@@ -45,7 +45,8 @@ def type_check(
     
     Notes
     -----
-    * Typechecks parametrized generics origin only.
+    * Typechecks parametrized generics' origin only (unless said
+    origin is `Union`, in which case isinstance is still evaluated).
     """
     def decorator(func):
         @wraps(func)
@@ -64,7 +65,7 @@ def type_check(
                 # It requires a typing.bing_args call
                 # But, if someone passes / defines a default, it's *OBVIOUS*
                 # that they know what they're doing 
-                # ---> no typecheck
+                # ---> no typecheck needed
                 if idx >= len(args):
                     continue
                 if ((origin := get_origin(classinfo))

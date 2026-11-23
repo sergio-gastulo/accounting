@@ -5,7 +5,9 @@ from pandas.api.types import (is_numeric_dtype,
                               is_string_dtype,
                               is_datetime64_any_dtype,
                               is_integer_dtype,)
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from pkg.classes.context import ctx
 from pkg.classes.model import Record, Conversion
@@ -14,12 +16,14 @@ from .sql import parse_semantic_query
 
 DATE_YEAR_FORMAT = '%B %dth, %Y'
 DATE_MONTH_FORMAT = '%B %dth'
-DATE_DAY_FORMAT = "%d"  # TODO: if not months.unique() -> use this.fmt
+DATE_DAY_FORMAT = "%d"
 MAX_LONG_STR_DISPLAY = 100
 ON_ERROR_CONCATENATOR = "\n\t"
 MAX_LINES_DATABASE = 20
 PARSE_DATE_FORMAT = "%Y-%m-%d"
 MAX_LINES_DATABASE = 20
+OVERWRITE_IF_DF_HAS_INDEX = False
+ACCESSOR_ALIAS = "recorddb"
 
 
 def is_datetime(s: pd.Series) -> bool:
@@ -117,6 +121,17 @@ def sanitize_df(
                      date=pd.to_datetime(df.date).dt.date)
 
 
+def get_date_pprint_format(s: pd.Series) -> str:
+    """Get the date format associated to `s`."""
+    years = s.dt.year.nunique()
+    months = s.dt.month.nunique()
+    if years > 1:
+        return DATE_YEAR_FORMAT
+    if months > 1:
+        return DATE_MONTH_FORMAT
+    return DATE_DAY_FORMAT
+
+
 def pprint_df(
         df: pd.DataFrame,
         header: str | None = None
@@ -134,12 +149,9 @@ def pprint_df(
     styler = {}
     for colname in df.columns:
         c = df.get(colname)
-
         if is_datetime64_any_dtype(c):
-            years = c.dt.year.nunique()
-            fmt = DATE_YEAR_FORMAT if years > 1 else DATE_MONTH_FORMAT
+            fmt = get_date_pprint_format(c)
             styler.update({colname: c.dt.strftime(fmt)})
-
         elif is_string_dtype(c):
             styler.update({colname: c.str[:MAX_LONG_STR_DISPLAY]})
 
@@ -148,7 +160,6 @@ def pprint_df(
     isdefault = df.index.dtype == int and not df.index.name
     dfstr = df.to_markdown(index = not isdefault, 
                         tablefmt="outline")
-
     # provide a header if passed
     if header:
         line = dfstr.partition('\n')[0]
@@ -157,6 +168,55 @@ def pprint_df(
                  f"{dfstr}")
     print(dfstr)
 
+
+def raw_update(df: pd.DataFrame) -> None:
+    """Writes `df` to database.
+    
+    No further actions are performed."""
+
+    if df.index.name == Record.id.key:
+        df = df.reset_index()
+
+    asdict = df.to_dict(orient='records')
+    with Session(ctx.engine) as session:
+        try:
+            session.execute(update(Record), asdict)
+        except SQLAlchemyError as e:
+            if "UPDATE statement" in str(e):
+                raise ValueError(f"Could not update to database. Consider"
+                                 " removing 'id' columns / indexes from "
+                                 "DataFrame.")
+            else:
+                raise e
+        session.commit()
+
+
+def write(
+        df: pd.DataFrame,
+        overwrite: bool = OVERWRITE_IF_DF_HAS_INDEX
+) -> None:
+    """Writes `df` to `Record`.
+    
+    Notes
+    -----
+    * Does not perform validation of `df`. This is not intended
+    to be exposed to users whatsoever.
+    * If there is an index column (`has_recordid` evaluates to `True`),
+    then it will force overwrite to be set to `True`.
+    """
+
+    if (hasid := has_recordid(df)) and not overwrite:
+        raise ValueError("DataFrame contains index data. Double-check"
+                         " or set overwrite=True.")
+
+    header = "Actions commited."
+    if hasid:
+        raw_update(df)
+    else:
+        df.to_sql(Record.__tablename__, ctx.engine,
+                  if_exists="append",
+                  index=False)
+    pprint_df(df, header=header)
 
 
 def fetch(
@@ -241,3 +301,19 @@ def read(
         read_conversion(max_lines)
     else:
         raise TypeError(f"Invalid {entity_type=}. Must be Conversion or Record.")
+
+
+@pd.api.extensions.register_dataframe_accessor(ACCESSOR_ALIAS)
+class RecordAccessor:
+
+    def __init__(self, pandasobj):
+        self.categories = list(ctx.categories_dict.keys())
+        self._obj = sanitize_df(pandasobj, self.categories)
+
+    def write(
+            self,
+            *,
+            overwrite: bool = OVERWRITE_IF_DF_HAS_INDEX
+    ):
+        df = self._obj
+        write(df, overwrite=overwrite)

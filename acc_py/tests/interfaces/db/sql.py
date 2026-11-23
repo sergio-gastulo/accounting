@@ -241,13 +241,19 @@ class TestSQLQuery(TestCase):
 # TODO: single query fails
 class TestSemanticFilterParser(TestCase):
     
+    def test_simple_query(self):
+        query = "          a               "
+        with patch(sql_query) as mock_sql:
+            mock_sql.return_value = true()
+            parse_semantic_query(query)
+        mock_sql.assert_has_calls([call("a")])
+
     def test_query_is_splitted(self):
         query = "a && b && c"
         with patch(sql_query) as mock_sql:
             mock_sql.return_value = true()
             parse_semantic_query(query)
         mock_sql.assert_has_calls([call("a"), call("b"), call("c")])
-
 
     def test_replacement(self):
         """Test that `sql_query` is called with correct arguments."""

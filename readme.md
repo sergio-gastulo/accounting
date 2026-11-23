@@ -64,9 +64,9 @@ It defines a list of categories. Each category contains basic metadata, and opti
 Check [fields-example.json](/config/fields-example.json) for an up-to-date example.
 
 ## **TODO**
-- date parsing could allow: `date.month = foo`-like filtering.
 - `Currency` and `Category` should be new exposed clases that have internal connections to db.
-- definitely easier category manipulation in general (ORM insert delete update category from fields.json)
+	- To start working on `Category` refactorization, we should get rid off "keybinds" and start working on `prompt_toolkit`.
+	- This also fixes: definitely easier category manipulation in general (ORM insert delete update category from fields.json)
 - `Entity.list_all()` could be a good way of tracking state: objects that are incomplete to be completed.
 - `convcurr` debería depender de `Conversion` (or maybe intermediate class).
 - `plot` should be part of RecordAccessor
@@ -79,6 +79,8 @@ Check [fields-example.json](/config/fields-example.json) for an up-to-date examp
 - Maybe implement backup function that can be called from Python REPL.
 
 ### User Compatible TODOs
+- date parsing could allow: `date.month = foo`-like filtering.
+	- Maybe allow period parsing as well in other functions ...?
 TODOs that would be useful if this project became an application for other people.
 - Provide toy files as examples.
 - Provide support for configuring paths from Command Line (probably openning File Browser?).

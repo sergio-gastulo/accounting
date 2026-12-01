@@ -1,15 +1,21 @@
 import re
 from typing import Callable, TypeVar
+import datetime
 
-from sqlalchemy import (TextClause,
+from sqlalchemy import (Select,
+                        True_,
                         true, 
                         and_,
                         select,
                         text,)
-from sqlalchemy.sql.elements import BinaryExpression
+from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy.sql.elements import (BinaryExpression,
+                                     BooleanClauseList)
 from sqlalchemy.dialects import sqlite
+from pandas import Period, offsets
 
 from pkg.classes.model import Record
+from pkg.coreutils.functools import type_check
 from pkg.coreutils.parser.dates import parse_date
 
 
@@ -40,7 +46,7 @@ class ParseSQLError(Exception):
 def ordering_query(
         query: str,
         map_: Callable = float,
-) -> BinaryExpression:
+) -> BinaryExpression | BooleanClauseList:
     """
     Converts a totally ordered sql column and returns it parsed into a valid 
     SQLAlchemy query.
@@ -67,7 +73,7 @@ def ordering_query(
 
     if m["leftsign"] == "between":  # between-like query
         try:
-            column: BinaryExpression = getattr(Record, m["leftvalue"])
+            column: InstrumentedAttribute = getattr(Record, m["leftvalue"])
         except AttributeError:
             raise ParseSQLError(f"Not a between-like query: '{s}'.")
         left = map_(m["middlevalue"])
@@ -85,7 +91,7 @@ def ordering_query(
         # inverting sign since "a sign x" -> "x ~sign a"
         leftsign = INVERTED_SIGN[leftsign]
         try:
-            column: BinaryExpression = getattr(Record, m["middlevalue"])
+            column: InstrumentedAttribute = getattr(Record, m["middlevalue"])
         except AttributeError:
             raise ParseSQLError(f"Not an ordering query: '{s}'.")
         left = map_(m["leftvalue"])
@@ -135,7 +141,7 @@ def string_query(
     s = query.strip().split()
     colname, s = s[0], s[1:]
     try:
-        column: BinaryExpression = getattr(Record, colname.lower())
+        column: InstrumentedAttribute = getattr(Record, colname.lower())
     except AttributeError:
         raise ParseSQLError(f"Column {colname=!r} does not exist.")
 
@@ -163,7 +169,7 @@ def string_query(
 
 def date_query(
         query: str
-) -> BinaryExpression:
+) -> BinaryExpression | BooleanClauseList:
     """
     Converts a date-like query and returns it parsed into a valid 
     SQLAlchemy query.
@@ -194,7 +200,7 @@ def date_query(
     raise ParseSQLError(f"Could not parse date query: {query=!r}.")
 
 
-def sql_query(query: str):
+def sql_query(query: str) -> BinaryExpression | True_ | BooleanClauseList:
     """
     Converts `query` into a valid SQLAlchemy query. 
     
@@ -211,7 +217,7 @@ def sql_query(query: str):
     """
     if Record.date.key in query:
         return date_query(query)
-    if re.match(f"{Record.amount.key}|{Record.id.key}", query):
+    if Record.amount.key in query or Record.id.key in query:
         return ordering_query(query)
     
     match query.split():
@@ -229,7 +235,7 @@ def parse_semantic_query(
         query: str,
         *,
         separator: str = DEFAULT_SEPARATOR
-) -> TextClause:
+) -> Select[tuple[Record]]:
     """
     Converts `query` into a valid `select * from table where ...` 
     SQLAlchemy query or plain SQL text. 
@@ -263,3 +269,37 @@ def parse_semantic_query(
     pattern = re.compile(rf"[\s]*{separator}[\s]*")
     sql = (sql_query(stmt) for stmt in pattern.split(query.strip()))
     return select(Record).where(*sql)
+
+
+@type_check(["date"])
+def kwargs_date_query(
+        date: datetime.date | Period
+) -> BooleanClauseList | BinaryExpression:
+    """
+    Filter date by kwargs.    
+    """
+    if isinstance(date, datetime.date):
+        return Record.date == date
+
+    end_offset = date.end_time + offsets.Day(1)
+    return and_(date.start_time.date() <= Record.date,
+                Record.date < end_offset.date())
+
+
+def sql_kwargs_query(**kwargs) -> Select[tuple[Record]]:
+    """
+    Filter by kwargs. Only equality support.
+    """
+    filters = []
+    for col, value in kwargs.items():
+        if col == "date":
+            q = kwargs_date_query(value)
+            filters.append(q)
+            continue
+        try:
+            column: InstrumentedAttribute = getattr(Record, col.lower())
+        except AttributeError:
+            raise ParseSQLError(f"Column '{col}' does not exist in 'Record'.")
+        else:
+            filters.append(column == value)
+    return select(Record).where(*filters)

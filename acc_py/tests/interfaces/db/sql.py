@@ -4,8 +4,9 @@ import datetime
 from typing import Callable
 
 from sqlalchemy.dialects import sqlite
-from sqlalchemy import true, and_
+from sqlalchemy import true, and_, select
 from sqlalchemy.sql.elements import ColumnElement
+from pandas import Period
 
 from pkg.classes.model import Record
 from pkg.coreutils.parser.dates import parse_date
@@ -14,7 +15,9 @@ from pkg.interfaces.db.sql import (ParseSQLError,
                                    string_query,
                                    date_query,
                                    sql_query,
-                                   parse_semantic_query,)
+                                   parse_semantic_query,
+                                   kwargs_date_query,
+                                   sql_kwargs_query,)
 from tests._shared import (TODAY,
                            Patcher,)
 
@@ -211,6 +214,7 @@ class TestSQLQuery(TestCase):
             ("id between 2023 and 2045", ordering_query),
             ("   description like %asdf%", string_query),
             ("currency USD", string_query),
+            ("3 < amount < 4", ordering_query)
         ]
         for query, redirectfunc in cases:
             with self.subTest(query=query, func=redirectfunc.__name__):
@@ -277,3 +281,47 @@ class TestSemanticFilterParser(TestCase):
                 for keyword in keywords:
                     with self.subTest(keyword=keyword):
                         self.assertIn(keyword, compiled)
+
+
+class TestKwargsDateQuery(TestCase):
+
+    start = datetime.date(2025, 1, 1)
+    end = datetime.date(2025, 2, 1)
+
+    def test_datetime(self):
+        date = self.start
+        q = kwargs_date_query(date)
+        expected = select(Record).where(Record.date == date)
+        self.assertTrue(expected.compare(select(Record).where(q)))
+
+    def test_period(self):
+        period = Period(self.start, 'M')
+        q = kwargs_date_query(period)
+        stmt = select(Record).where(q)
+        expected = select(Record).where(and_(self.start <= Record.date,
+                                             Record.date < self.end))
+        self.assertTrue(expected.compare(stmt))
+
+
+class TestSQLKwargsQuery(TestCase):
+
+    def test_simple_kwargs(self):
+        kwargs = dict(description="foo",
+                      currency="usd")
+        q = sql_kwargs_query(**kwargs)
+        expected = select(Record).where(Record.description == "foo",
+                                        Record.currency == "usd")
+        self.assertTrue(expected.compare(q))
+
+    def test_date_kwargs_is_called(self):
+        today = datetime.date.today()
+        kwargs = dict(date=today, description="foo")
+        with patch(kwargs_date_query, return_value=true()) as kwargs_date:
+            q = sql_kwargs_query(**kwargs)
+        kwargs_date.assert_called_once_with(today)
+        expected = select(Record).where(true(), Record.description == "foo")
+        self.assertTrue(expected.compare(q))
+
+    def test_no_valid_column(self):
+        with self.assertRaises(ParseSQLError):
+            sql_kwargs_query(foo="foo")

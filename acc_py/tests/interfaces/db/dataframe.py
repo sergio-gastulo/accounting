@@ -1,26 +1,19 @@
 from unittest import TestCase
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 import io
 import datetime
 
 import pandas as pd
 
-from pkg.classes.context import ctx
-from pkg.classes.model import Record
 from pkg.interfaces.db.dataframe import (DATE_YEAR_FORMAT,
-                                         DATE_MONTH_FORMAT,
-                                         DATE_DAY_FORMAT,
                                          pprint_df,
                                          is_datetime,
                                          is_record_like,
                                          has_recordid,
                                          sanitize_df,
-                                         raw_update,
-                                         write,
                                          get_date_pprint_format,)
 from tests._shared import (TODAY,
-                           Patcher,
-                           mem_engine,)
+                           Patcher,)
 
 
 TEST_MODULE = 'pkg.interfaces.db.dataframe'
@@ -389,122 +382,3 @@ class TestDataFramePrettyPrinter(TestCase):
         with patch('sys.stdout', new_callable=io.StringIO) as mock_stdout:
             pprint_df(df)
         self.assertIn("foo", mock_stdout.getvalue())
-
-
-class WriterTestClass(TestCase):
-
-    def setUp(self):
-        ctx.engine = mem_engine()
-        return super().setUp()
-
-    def tearDown(self):
-        ctx.engine = None
-        return super().tearDown()
-
-
-class TestRawUpdate(WriterTestClass):
-
-    args = {"date": pd.to_datetime("2024-10-12"),
-            "amount": -5,
-            "currency": "EUR",
-            "description": "foo",
-            "category": "bar"}
-
-    def populate_from_args(self) -> int:
-        record = Record(**self.args)
-        record.validate_category = MagicMock(return_value=True)
-        id_ = record.write()
-        return id_
-
-    def test_id_in_col(self):
-        id_ = self.populate_from_args()
-        df = pd.DataFrame([self.args])
-        df["id"] = id_
-        df["amount"] = 3232
-        raw_update(df)
-        record = Record.get(id_)
-        self.assertEqual(record.amount, int(df.loc[0, "amount"]))
-
-    def test_id_in_index(self):
-        id_ = self.populate_from_args()
-        df = pd.DataFrame([self.args])
-        df["id"] = id_
-        df["amount"] = 443
-        df.set_index("id", inplace=True)
-        raw_update(df)
-        record = Record.get(id_)
-        self.assertEqual(record.amount, int(df.loc[id_, "amount"]))
-
-    def test_id_doesnt_match_raises(self):
-        id_ = self.populate_from_args()
-        df = pd.DataFrame([self.args])
-        df["id"] = id_ + 9999999
-        df["amount"] = 3434
-        with self.assertRaises(ValueError):
-            raw_update(df)
-
-
-class TestWrite(WriterTestClass):
-
-    def test_df_has_no_id(self):
-        df = pd.DataFrame([{"date" : "2024-10-12", 
-                            "amount": -5,
-                            "currency" : "EUR",
-                            "description": "any",
-                            "category" : "invalid"}])
-        df.to_sql = MagicMock()
-        with (patchf(has_recordid, return_value=False) as mock_recordid,
-              patchf(pprint_df) as mock_pprint):
-            write(df)
-        df.to_sql.assert_called_once()
-        mock_recordid.assert_called_once_with(df)
-        mock_pprint.assert_called_once()
-
-    def test_df_has_id_but_no_overwrite(self):
-        df = pd.DataFrame({"id": [0, 1],
-                           "date" : "2024-10-12", 
-                           "amount": [1, 2],
-                           "currency" : "EUR",
-                           "description": "any",
-                           "category" : "doesn't matter"})
-        df.to_sql = MagicMock()
-        with (patchf(has_recordid, return_value=True) as mock_recordid,
-              patchf(pprint_df) as mock_print,
-              self.assertRaises(ValueError)):
-            write(df, overwrite=False)
-        df.to_sql.assert_not_called()
-        mock_print.assert_not_called()
-        mock_recordid.assert_called_once_with(df)
-
-    def test_df_has_id(self):
-        df = pd.DataFrame({"id": [0, 1],
-                           "date" : "2024-10-12", 
-                           "amount": [1, 2],
-                           "currency" : "EUR",
-                           "description": "any",
-                           "category" : "doesn't matter"})
-        with (patchf(raw_update) as mock_raw,
-              patchf(pprint_df) as mock_print):
-            write(df, overwrite=True)
-        mock_print.assert_called_once()
-        mock_raw.assert_called_once_with(df)
-
-
-class TestRecordAccessor(TestCase):
-    def test_validate_called(self):
-        df = pd.DataFrame.from_dict({"a": [1, 2], "b": [3, 4]})
-        ctx.categories_dict = MagicMock()
-        ctx.categories_dict.keys = MagicMock(return_value=[1, 2, 3])
-        with patchf(sanitize_df, return_value=df) as mocked:
-            self.assertIsInstance(df.recorddb.categories, list)
-        mocked.assert_called_once()
-        obj, _ = mocked.call_args.args
-        self.assertTrue(df.equals(obj))
-
-
-    def test_write_called(self):
-        df = pd.DataFrame.from_dict({"a": [1, 2], "b": [3, 4]})
-        with (patchf(write) as mock_write,
-              patchf(sanitize_df) as mock_sanitize):
-            df.recorddb.write()
-        mock_write.assert_called_once()

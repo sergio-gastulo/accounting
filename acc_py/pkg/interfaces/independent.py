@@ -6,21 +6,23 @@ would end up in some sort of ImportError: circular import.
 It's okay if most of them are just wrappers.
 """
 from pathlib import Path
+import __main__
 
 from pkg.classes.context import ctx
 from pkg.coreutils.file import file_open
 
 
-def fopen(p : Path) -> None:
+def fopen(p: Path) -> Path:
     """
-    Opens a file `p` via `ctx.editor`.
+    Opens a file `p` with `ctx.editor`.
 
     Arguments
     ---------
     p
         Path to be opened.
     """
-    file_open(p, ctx.editor, opendir=True)
+    p = file_open(p, ctx.editor, opendir=True)
+    return p
 
 
 def convert_currency(
@@ -55,6 +57,8 @@ def convert_currency(
     exchange = ctx.exchange_dictionary
     # not type-checking arguments ...
     # but checking if they actually exist in exchange
+    basecurr = basecurr.lower()
+    targetcurr = targetcurr.lower()
     try:
         val = base * exchange[basecurr][targetcurr]
         return val
@@ -62,3 +66,14 @@ def convert_currency(
         err =   f"Arguments {basecurr=} and {targetcurr=}" \
                 f"are no where to be found in dictionary: {exchange}."
         raise ValueError(err)
+
+
+def list_classinfo_vars(classinfo):
+    """
+    List entities in the main scope that match the given classinfo 
+    via `isinstance`.
+    """
+    g = vars(__main__)
+    for key, val in g.items():
+        if isinstance(val, classinfo):
+            print(key)

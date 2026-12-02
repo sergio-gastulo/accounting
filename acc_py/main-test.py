@@ -17,13 +17,7 @@ if __name__ == "__main__":
     sys.argv.append(config["FIELDS_JSON_PATH"])
     sys.argv.append(flag)
     main()
-    ctx.engine = create_engine(config["DB_PATH"])  # testing
+    # ctx.engine = create_engine(config["DB_PATH"])  # testing
 
-    # from pkg.classes.model import Record
-    # rec = Record.get(2000)
-    # rec.category = "SDFDSFDS"
-    # rec.validate()
-
-    from pkg.interfaces.db.dataframe import fetch
-
-    df = fetch("category like %CASA%")
+    from pkg.interfaces.plot import savings_plot
+    savings_plot()

@@ -9,6 +9,7 @@ from pathlib import Path
 import __main__
 
 from pkg.classes.context import ctx
+from pkg.classes.model import Entity
 from pkg.coreutils.file import file_open
 
 
@@ -68,12 +69,14 @@ def convert_currency(
         raise ValueError(err)
 
 
-def list_classinfo_vars(classinfo):
+@classmethod
+def list_classinfo_vars(cls):
     """
     List entities in the main scope that match the given classinfo 
     via `isinstance`.
     """
     g = vars(__main__)
     for key, val in g.items():
-        if isinstance(val, classinfo):
+        if isinstance(val, cls):
             print(key)
+Entity.list_vars = list_classinfo_vars

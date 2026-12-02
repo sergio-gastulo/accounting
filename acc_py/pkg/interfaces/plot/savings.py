@@ -29,6 +29,7 @@ def fetch_savings_data() -> pd.DataFrame:
 
     df = pd.read_sql(q, ctx.engine, [PERIOD_COL_LABEL, currency.key],
                      parse_dates={PERIOD_COL_LABEL: {'format' : PERIOD_FORMAT}})
+    df.index = df.index.rename({PERIOD_COL_LABEL: Record.date.key})
     return df
 
 

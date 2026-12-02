@@ -121,7 +121,7 @@ def parse_date(date_input : str | int | date) -> date:
             raise ValueError(f"Could not parse: {date_input=!r}.")
 
 
-
+# TODO: pperiod("may") -> Period("year-may", 'M')
 def parse_period(
         period : str | int | Period | None,
         default_period : Period,

@@ -67,15 +67,13 @@ Check [fields-example.json](/config/fields-example.json) for an up-to-date examp
 - `Currency` and `Category` should be new exposed clases that have internal connections to db.
 	- To start working on `Category` refactorization, we should get rid off "keybinds" and start working on `prompt_toolkit`.
 	- This also fixes: definitely easier category manipulation in general (ORM insert delete update category from fields.json)
-- `Entity.list_all()` could be a good way of tracking state: objects that are incomplete to be completed.
-- `convcurr` debería depender de `Conversion` (or maybe intermediate class).
-- `plot` should be part of RecordAccessor
-
 - expose all parsers with "p" prefix (e.g. parse_date -> pdate).
+	- All columns should have their own parsers (if any) exposed.
+	- Missing parse_category (we don't have one, but could be useful).
+
 - Increase number of configurations to be propagated across the entire codebase.
-- Start testing both `db_api` and `plot` interfaces. (ONGOING)
+- Test `plot` interface.
 - Start working on the CLI instead of relying on the REPL (support both though).
-- Decide whether currencies should be upper or lower case.
 - Maybe implement backup function that can be called from Python REPL.
 
 ### User Compatible TODOs
@@ -87,10 +85,15 @@ TODOs that would be useful if this project became an application for other peopl
 - When returning dataframe, pd.to_datetime should be called to cast dates automatically (i.e., fix bug on datetime calls and csv casting) (I haven't reproduced this in a while tbh).
 
 ### Need to elaborate
+- Check order-by statements failing sporadically.
+- `plot` should be part of RecordAccessor
+	- Although elegan, we wouldn't gain any special advantage...
 - Flush to stdout so terminal does not polute with user input validation. 
 - broken fetch statement when passing sql: select with no order by?
 - Think of conversion plots.
 - Provide WhatsApp message parsing.
+- `convcurr` should be a class method of `Conversion` (or maybe a different intermediate class).
+	- what use case would be gained from it?
 
 
 ## **Requirements**:

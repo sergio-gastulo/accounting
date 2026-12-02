@@ -90,14 +90,14 @@ class Entity:
             raise ValueError(f"Entity with {id_=!r} does not exist.")
         return entity
 
+    def validate_date(self):
+        self.date = prompt_date_operation(self.date)
+
     def validate_description(self):
         if self.description is None:
             self.description = input("Type your description: ")
         if not isinstance(self.description, str):
             raise TypeError(f"Argument {self.description=!r} is not str.")
-
-    def validate_date(self):
-        self.date = prompt_date_operation(self.date)
 
 
 class Record(Base, Entity):

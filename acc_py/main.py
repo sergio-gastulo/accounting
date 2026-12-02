@@ -7,7 +7,8 @@ from pkg.coreutils.help import acccli
 from pkg.coreutils.parser.dates import (parse_date as pdate,
                                         parse_period as pperiod)
 from pkg.interfaces.independent import (fopen,
-                                        convert_currency as convcurr)
+                                        convert_currency as convcurr,
+                                        list_classinfo_vars)
 
 
 #region ========================== interfaces ==================================
@@ -17,19 +18,17 @@ def load_db_api_module(*args) -> None:
     ctx.set(*args)
 
     # populate global namespace from db_api
-    import pkg.interfaces.db.recordaccessor as raccessor
     from pkg.classes.model import Record, Conversion
-    from pkg.interfaces.db.dataframe import fetch, read
+    from pkg.interfaces.db.sqlpandas import fetch
 
     def load():
         load_plot_module(*args)
+    
     exposed = {
-        "fetch": fetch,
         "load": load,
         "Record": Record,
         "Conversion": Conversion,
         "fetch": fetch,
-        "read": read,
     }
     globals().update(exposed)
 

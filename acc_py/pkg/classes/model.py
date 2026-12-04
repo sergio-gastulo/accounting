@@ -1,5 +1,4 @@
 import datetime
-from copy import deepcopy
 
 from sqlalchemy import (String,
                         Date,
@@ -75,8 +74,10 @@ class Entity:
         Returns a copy of `self`, removing id to prevent from overwriting data
         to database if accidentally written to it.
         """
-        new = deepcopy(self)
-        new.id = None
+        cols = self.__table__.columns.keys()
+        new = type(self)(**{col: getattr(self, col) for col in cols})
+        if hasattr(self, "id"):
+            new.id = None
         return new
 
     @classmethod
@@ -106,10 +107,12 @@ class Record(Base, Entity):
     
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    amount: Mapped[float] = mapped_column(Numeric(MAX_NUMBER_LENGTH, MAX_DECIMAL_LENGTH), nullable=False)
-    currency: Mapped[str] = mapped_column(String(CURRENCY_ISO_FORMAT_LENGTH), nullable=False)
-    description: Mapped[str] = mapped_column(String, nullable=False)
-    category: Mapped[str] = mapped_column(nullable=False)
+    amount: Mapped[float] = mapped_column(Numeric(MAX_NUMBER_LENGTH, MAX_DECIMAL_LENGTH),
+                                          nullable=False)
+    currency: Mapped[str] = mapped_column(String(CURRENCY_ISO_FORMAT_LENGTH),
+                                          nullable=False)
+    description: Mapped[str]
+    category: Mapped[str]
 
     def validate_amount_currency(self):
         """Validate amount and currency exclusively."""
@@ -139,11 +142,15 @@ class Conversion(Base, Entity):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    base_currency: Mapped[str] = mapped_column(String(3), nullable=False)
-    base_amount: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
-    target_currency: Mapped[str] = mapped_column(String(3), nullable=False)
-    target_amount: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
-    description: Mapped[str] = mapped_column(String,nullable=False)
+    base_currency: Mapped[str] = mapped_column(String(CURRENCY_ISO_FORMAT_LENGTH),
+                                               nullable=False)
+    base_amount: Mapped[float] = mapped_column(Numeric(MAX_NUMBER_LENGTH, MAX_DECIMAL_LENGTH),
+                                               nullable=False)
+    target_currency: Mapped[str] = mapped_column(String(CURRENCY_ISO_FORMAT_LENGTH),
+                                                 nullable=False)
+    target_amount: Mapped[float] = mapped_column(Numeric(MAX_NUMBER_LENGTH, MAX_DECIMAL_LENGTH),
+                                                 nullable=False)
+    description: Mapped[str]
 
     def __format__(self, opt: str) -> str:
         

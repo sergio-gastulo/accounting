@@ -107,12 +107,10 @@ class TestEntity(TestCase):
 
     def test_duplicate_flow(self):
         """Check that id is not returned on new object copy."""
-        e = Entity()
-        e.id = 5
-        e.foo = "foo"
+        e = MockedEntity(id=2, foo=2)
         new = e.duplicate()
         self.assertEqual(new.foo, e.foo)
-        self.assertTrue(new.id is None)
+        self.assertIsNone(new.id)
 
     def test_validate_description(self):
         """Assert that no error ir raised and input is not called."""

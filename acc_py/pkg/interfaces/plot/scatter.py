@@ -66,7 +66,7 @@ def scattered_map(
             f"Argument {periods=} is not a valid list of parsable periods.")
 
     for period in periods:
-        parsed = parse_period(period, ctx.period)
+        parsed = parse_period(period)
         scatter(parsed, ax)
 
 
@@ -129,7 +129,7 @@ def scattered_outflow(periods : Optional[list[ParsablePeriod]] = None):
         return fig
 
     # single plot. Any typeerror is raised via `parse_period`.
-    period = parse_period(periods, ctx.period)
+    period = parse_period(periods)
     title = f"Outflow Time Series scattering: {str(period)}"
     fig, ax = outflow(title)
     scatter(period, ax)

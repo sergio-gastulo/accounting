@@ -3,10 +3,10 @@ Date related parsers to isolate module development.
 """
 import re
 from datetime import date, timedelta
-from dateutil.relativedelta import relativedelta
-import dateutil.relativedelta
+import dateutil.relativedelta as rdelta
 
 from pandas import Period
+
 
 def parse_intday(day: int, basedate: date) -> date:
     if day <= 0:
@@ -22,7 +22,7 @@ def parse_day(day: str, basedate: date) -> date:
     except ValueError:  # this is, day in [MONDAY, TUESDAY, etc...
         day = day.upper()
         try:
-            dayexpr = getattr(dateutil.relativedelta, day[:2])
+            dayexpr = getattr(rdelta, day[:2])
         except AttributeError:
             # handle special string cases like 'yesterday'
             if day[:4] == 'YEST':
@@ -31,13 +31,14 @@ def parse_day(day: str, basedate: date) -> date:
                 f"String {day=!r} could not be validated as a valid day string."
             )
         else:
-            return basedate + relativedelta(weekday=dayexpr(-1))
+            return basedate + rdelta.relativedelta(weekday=dayexpr(-1))
     else:
         return parse_intday(day, basedate)
 
 
 def parse_month(month: str) -> int:
     """Converts `month` to its integer representation."""
+    month = month.strip()
     try:
         return int(month)
     except ValueError:
@@ -45,12 +46,12 @@ def parse_month(month: str) -> int:
     
     months = ["jan", "feb", "mar", "apr", "may", "jun",
               "jul", "aug", "sep", "oct", "nov", "dec"]
-    month = month.lower()[:3]
+    abbr = month.lower()[:3]
     try:
-        return months.index(month)
-    except ValueError:
+        return months.index(abbr) + 1
+    except ValueError as e:
         # translate error message
-        raise ValueError(f"Argument '{month=!r}' is not a valid month.")
+        raise ValueError(f"Argument '{month=!r}' is not a valid month.") from e
 
 
 def get_date_tokens(s : str) -> list[str]:
@@ -59,7 +60,7 @@ def get_date_tokens(s : str) -> list[str]:
     Example: '2026-08' changes to '2026 08' but '-5' remains '-5'
     """
     noquotes = re.sub(r"[\"']", "", s).strip()
-    tokens = re.sub(r"[\-\s]+", " ", noquotes)
+    tokens = re.sub(r"[\-/\s]+", " ", noquotes)
     if re.match(r"^-", noquotes):
         tokens = f"-{tokens}"
     return tokens.split()
@@ -106,36 +107,39 @@ def parse_date(date_input : str | int | date) -> date:
         # a single integer instead of the regular handling of "-1" and 
         # "monday".
         case [month, day]:
-            day = int(day)
+            if not re.match(r"\d+", day):
+                day, month = month, day
             month = parse_month(month)
+            day = int(day)
             return today.replace(day=day, month=month)
-        
+
         case [year, month, day]:
             day = int(day)
             month = parse_month(month)
             year = int(year)
             year += 2000 if year < 100 else 0
+            try:
+                return date(year=year, month=month, day=day)
+            except ValueError:
+                day, year = year, day
             return date(year=year, month=month, day=day)
-
         case _ :
             raise ValueError(f"Could not parse: {date_input=!r}.")
 
 
 # TODO: pperiod("may") -> Period("year-may", 'M')
 def parse_period(
-        period : str | int | Period | None,
-        default_period : Period,
-    ) -> Period:
+        period : str | int | Period | None
+) -> Period:
     """Parses string and return valid `pandas.Period` class."""
 
-    if not isinstance(default_period, Period):
-        raise TypeError(f"Invalid {default_period=}.")
+    today_period = Period(date.today(), freq='M')
 
     # handle types properly 
     if isinstance(period, int):
-        return default_period + period
+        return today_period + period
     if period is None:
-        return default_period
+        return today_period
     if isinstance(period, Period):
         return period
     if not isinstance(period, str):
@@ -144,27 +148,25 @@ def parse_period(
     # stripping and checking if null before passing to pandas 
     # pandas can't handle empty strings 
     if not (period := period.strip()):
-        return default_period
+        return today_period
     
-    # handle year-month with no spaces: rely on pandas parser 
-    try: 
-        return Period(period, freq='M')
-    except (ValueError, TypeError):
-        pass
-
-    # handle tokenized string 
-    tokens = period.split()
+    tokens = get_date_tokens(period)
     match tokens:
-        case [increment] :
-            return default_period + int(increment)
-
-        case [year, "/" | "-", month] | [year, month]:
-            year = int(year)
+        case [increment] if re.match(r"\-?\d+", increment):
+            return today_period + int(increment)
+        case [month]:
             month = parse_month(month)
+            return Period(year=today_period.year,
+                          month=month,
+                          freq='M')
+        case [year, month]:
+            if not re.match(r"\d+", year):
+                year, month = month, year
+            month = parse_month(month)
+            year = int(year)
             year += 2000 if year < 100 else 0
             return Period(year=year, month=month, freq='M')
-
         case [ ]:
-            return default_period
+            return today_period
         case _ :
             raise ValueError(f"Could not parse {period=}.")

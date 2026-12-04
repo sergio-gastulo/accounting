@@ -54,7 +54,7 @@ def by_datefilter(args: Any) -> EntityFilter:
     """Parse arguments and return `by_date` or `by_period` filter."""
     
     if isinstance(args, ParsablePeriod) or args is None:
-        period = parse_period(args, ctx.period)
+        period = parse_period(args)
         return by_period(period)
     if isinstance(args, list | tuple):
         datemin = parse_date(args[0])
@@ -72,7 +72,7 @@ def datefilter_str(args: Any) -> str:
     """Stringify datetime filter for plot header."""
 
     if isinstance(args, ParsablePeriod) or args is None:
-        period = parse_period(args, ctx.period)
+        period = parse_period(args)
         month = period.strftime('%B')
         return f"{month}, {period.year}"
     elif isinstance(args, list | tuple):
@@ -305,8 +305,7 @@ def barchart_by_datefilter(
     periods
         List of periods (or a single period). If a list of periods is provided,
         _barchart_by_period will be called for each element. If a single 
-        instance is passed, it will be parsed via `parse_period`, which will 
-        default to ctx.period if none is provided.
+        instance is passed, it will be parsed via `parse_period`.
 
     Returns
     ---
@@ -328,7 +327,7 @@ def barchart_by_datefilter(
         raise TypeError(f"Invalid argument signature for {dateargs}.")
 
     try:
-        periods = [parse_period(period, ctx.period) for period in dateargs]
+        periods = [parse_period(period) for period in dateargs]
     except ValueError:
         if len(dateargs) != 2:
             raise ValueError(

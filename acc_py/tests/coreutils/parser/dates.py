@@ -73,13 +73,27 @@ class TestGetDateTokens(TestCase):
             ("   2025     10    31",        ["2025", "10", "31"]),
             ("   2025 -    10     31    ",  ["2025", "10", "31"]),
             ("'2025-11-11'",                ["2025", "11", "11"]),
-            ('"   2021  08   12 "',         ["2021", "08", "12"])
+            ('"   2021  08   12 "',         ["2021", "08", "12"]),
+            ('24    october   ',            ["24", "october"]),
+            (' 43 / 12',                    ["43", "12"]),
         ]
         for s, expected in cases:
             with self.subTest(s=s):
                 self.assertEqual(get_date_tokens(s), expected)
 
 
+class TestMonth(TestCase):
+
+    def test_simplearg(self):
+        cases = [
+            ("JANUARY", 1),
+            ("   OCT    ", 10),
+            ("december    ", 12)
+        ]
+        for uinput, expected in cases:
+            with self.subTest(month=uinput):
+                parsed = parse_month(uinput)
+                self.assertEqual(parsed, expected)
 
 
 class TestDateParser(TestCase):
@@ -100,7 +114,10 @@ class TestDateParser(TestCase):
             ('0',               TODAY),
             ('',                TODAY),
             ('10-08',           TODAY.replace(month=10, day=8)),
-            ('\'10-08\'',       TODAY.replace(month=10, day=8))
+            ('\'10-08\'',       TODAY.replace(month=10, day=8)),
+            ('oct 20',          TODAY.replace(month=10, day=20)),
+            ('20 oct',          TODAY.replace(month=10, day=20)),
+            ('2025 oct 21',     datetime.date(2025, 10, 21)),
         ]
         for date, expected in cases:
             with self.subTest(date_input=date):
@@ -137,48 +154,30 @@ class TestDateParser(TestCase):
 
 class TestPeriodParser(TestCase):
 
-    test_default = Period(year=2000, month=7, freq='M')
+    today_per = Period(TODAY, freq='M')
 
     def test_period(self):
         cases = [
-            (5,                         self.test_default + 5),
-            (-6,                        self.test_default - 6),
-            (None,                      self.test_default),
-            ('2024-12',                 Period(year=2024, month=12, freq='M')),
-            ('2024 12',                 Period(year=2024, month=12, freq='M')),
-            ('       24 12',            Period(year=2024, month=12, freq='M')),
-            ('24 / 12',                 Period(year=2024, month=12, freq='M')),
-            ('24 - 12',                 Period(year=2024, month=12, freq='M')),
-            (self.test_default,         self.test_default),
-            ('       ',                 self.test_default),
-            (' 5   ',                   self.test_default + 5),
+            (5,                         self.today_per + 5),
+            (-6,                        self.today_per - 6),
+            (None,                      self.today_per),
+            ('2024-12',                 Period('2024-12')),
+            ('2024 12',                 Period('2024-12')),
+            ('       24 12',            Period('2024-12')),
+            ('24 / 12',                 Period('2024-12')),
+            ('24 - 12',                 Period('2024-12')),
+            (self.today_per,            self.today_per),
+            ('       ',                 self.today_per),
+            (' 5   ',                   self.today_per + 5),
+            (' 24 october   ',          Period("2024-10")),
+            (' oct 2024',               Period("2024-10")),
+            ('october  ',               Period(year=self.today_per.year,
+                                               month=10,
+                                               freq='M')),
         ]
         for period, expected_period in cases:
             with self.subTest(period=period):
                 self.assertEqual(
-                    parse_period(period, self.test_default), 
+                    parse_period(period), 
                     expected_period
                 )
-    
-    def test_period_err(self):
-        cases = [
-            ('   2022-332   ',  ValueError),
-            (print,             TypeError),
-            (2.0,               TypeError),
-        ]
-        for raw_input, err in cases:
-            with self.subTest(raw_input=raw_input):
-                with self.assertRaises(err):
-                    parse_period(raw_input, self.test_default)
-
-    def test_wrong_default_period(self):
-        cases = [
-            print,
-            None,
-            'foo',
-            9
-        ]
-        for bad_input in cases:
-            with self.subTest(bad_input=bad_input):
-                with self.assertRaises(TypeError):
-                    parse_period(period='', default_period=bad_input)

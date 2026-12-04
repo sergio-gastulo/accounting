@@ -69,14 +69,26 @@ def convert_currency(
         raise ValueError(err)
 
 
-@classmethod
-def list_classinfo_vars(cls):
+def list_classinfo_vars(classinfo):
     """
-    List entities in the main scope that match the given classinfo 
+    List entities in the main scope that match the given `classinfo` 
     via `isinstance`.
     """
     g = vars(__main__)
     for key, val in g.items():
-        if isinstance(val, cls):
+        if isinstance(val, classinfo):
             print(key)
-Entity.list_vars = list_classinfo_vars
+
+
+@classmethod
+def list_write_pending(cls):
+    """List cls instances whose `id` is `None`."""
+    g = vars(__main__)
+    pending = []
+    for key, val in g.items():
+        if (isinstance(val, cls) and
+            hasattr(val, "id") and
+            getattr(val, "id") is None):
+            pending.append(key)
+    print(", ".join(pending))
+Entity.list_write_pending = list_write_pending

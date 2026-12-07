@@ -75,7 +75,7 @@ class Entity:
         to database if accidentally written to it.
         """
         cols = self.__table__.columns.keys()
-        new = type(self)(**{col: getattr(self, col) for col in cols})
+        new = type(self).__init__(**{col: getattr(self, col) for col in cols})
         if hasattr(self, "id"):
             new.id = None
         return new
@@ -113,6 +113,18 @@ class Record(Base, Entity):
                                           nullable=False)
     description: Mapped[str]
     category: Mapped[str]
+
+    @classmethod
+    def from_args(date_, pair: str, description=None, category=None):
+        amount, currenncy = prompt_double_currency(ctx.default_currency,
+                                                   pair)
+        new = Record(date=date_,
+                     amount=amount,
+                     currenncy=currenncy,
+                     description=description,
+                     category=category)
+        return new
+
 
     def validate_amount_currency(self):
         """Validate amount and currency exclusively."""
@@ -153,7 +165,6 @@ class Conversion(Base, Entity):
     description: Mapped[str]
 
     def __format__(self, opt: str) -> str:
-        
         rate = self.get_rate()
         if opt in ["inverted", "inv", "i"]:
             rate = 1 / rate
@@ -170,6 +181,22 @@ class Conversion(Base, Entity):
 
     def __repr__(self) -> str:
         return f"{self:i}"
+
+    @classmethod
+    def from_args(date_, pair: str, description=None, category=None):
+        base, target = pair.split("->")
+        base_amount, base_currency = prompt_double_currency(ctx.default_currency,
+                                                            base)
+        target_amount, target_currency = prompt_double_currency(ctx.default_currency,
+                                                            target)
+        new = Conversion(date=date_,
+                         base_amount=base_amount,
+                         base_currency=base_currency,
+                         target_amount=target_amount,
+                         target_currency=target_currency,
+                         description=description,
+                         category=category)
+        return new
     
     def get_rate(self) -> float:
         """base * rate = target"""
@@ -193,9 +220,9 @@ class Conversion(Base, Entity):
     def validate(self):
         """Validate each of the fields of `conv`."""
         self.validate_date()
-        self.validate_description()
         self.validate_amount_currency(attr="base")
         self.validate_amount_currency(attr="target")
+        self.validate_description()
 
     def swap(self):
         """Swaps base attrs to target and viceversa."""

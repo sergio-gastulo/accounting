@@ -67,7 +67,8 @@ Check [fields-example.json](/config/fields-example.json) for an up-to-date examp
 - Full [`accounting.psm1`](/accounting.psm1) rewrite of functions.
 	- Deprecate SQLite and Python installation functions.
 - Implement `__main__.py` instead of that stupid `main.py`.
-	This will also allow some sort of `cli.py` argparsed call.
+	- This will also allow some sort of `cli.py` argparsed call.
+	- ^^^ It hasn't. Still in design step.
 - `Currency` and `Category` should be new exposed clases that have internal connections to db.
 	- To start working on `Category` refactorization, we should get rid off "keybinds" and start working on `prompt_toolkit`.
 	- This also fixes: definitely easier category manipulation in general (ORM insert delete update category from fields.json)
@@ -85,6 +86,7 @@ Check [fields-example.json](/config/fields-example.json) for an up-to-date examp
 	- This will become useless after the Category migration so... leave it on queue.
 - Have plotting share state (classes). Despite being cheap to query on the fly, saving data can help reduce delay in some plots.
 	- One could think of a better method for printing state as well.
+- Address deprecation warnings regarding `sqlalchemy.Date` column type.
 
 ### User Compatible TODOs
 TODOs that would be useful if this project became an application for other people.

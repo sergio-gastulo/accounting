@@ -97,7 +97,7 @@ class TestIsRecordLike(TestCase):
         data = range(len(self.recordcolumns) + 1)
         df = pd.DataFrame(data).T
         df.columns = self.recordcolumns + [self.recordid]
-        df.set_index(self.recordid, inplace=True)
+        df = df.set_index(self.recordid)
         self.assertTrue(is_record_like(df))
 
     def test_badcolumns(self):

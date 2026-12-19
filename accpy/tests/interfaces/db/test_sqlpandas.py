@@ -65,7 +65,7 @@ class TestRawUpdate(WriterTestClass):
         df = pd.DataFrame([self.args])
         df["id"] = id_
         df["amount"] = 443
-        df.set_index("id", inplace=True)
+        df = df.set_index("id")
         raw_update(df)
         record = Record.get(id_)
         self.assertEqual(record.amount, int(df.loc[id_, "amount"]))

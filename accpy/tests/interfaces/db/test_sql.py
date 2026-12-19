@@ -152,6 +152,7 @@ class TestDateQuery(TestCase):
         ]
         for query, expected in cases:
             with self.subTest(query=query):
+                # TODO: fix this deprecation...
                 self.assertEqual(compile_sql(Record.date.like(expected)),
                                  self.wrap(query))
 

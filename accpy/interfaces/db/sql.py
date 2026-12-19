@@ -14,9 +14,9 @@ from sqlalchemy.sql.elements import (BinaryExpression,
 from sqlalchemy.dialects import sqlite
 from pandas import Period, offsets
 
-from classes.model import Record
-from coreutils.functools import type_check
-from coreutils.parser.dates import parse_date
+from accpy.classes.model import Record
+from accpy.coreutils.functools import type_check
+from accpy.coreutils.parser.dates import parse_date
 
 
 T = TypeVar(name="T")

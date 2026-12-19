@@ -7,15 +7,15 @@ from sqlalchemy import select, not_
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from coreutils.typing import ParsablePeriod
-from coreutils.parser.dates import parse_period
-from classes.model import Record
-from classes.context import ctx
+from accpy.coreutils.typing import ParsablePeriod
+from accpy.coreutils.parser.dates import parse_period
+from accpy.classes.model import Record
+from accpy.classes.context import ctx
 from .shared import (YEAR_MONTH_PERIOD_COL,
                      TOTAL_AMOUNT_COL,
-                     INCLUDING_INFLOW,
                      PERIOD_COL_LABEL,
                      PERIOD_FORMAT,
+                     get_inflow_categories,
                      negatecolor,
                      get_bkgcolor,
                      raise_on_empty)
@@ -72,10 +72,11 @@ def scattered_map(
 
 @raise_on_empty
 def fetch_outflow_data() -> pd.DataFrame:
+    inflow = get_inflow_categories()
     q = select(Record.currency,
                YEAR_MONTH_PERIOD_COL, 
                TOTAL_AMOUNT_COL) \
-        .where(not_(INCLUDING_INFLOW)) \
+        .where(not_(inflow)) \
         .group_by(Record.currency, 
                   YEAR_MONTH_PERIOD_COL)
     

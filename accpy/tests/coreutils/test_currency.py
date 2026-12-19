@@ -3,8 +3,8 @@ from unittest import TestCase
 from typing import Callable
 from unittest.mock import patch
 
-from tests._shared import RUN_API_TEST, Patcher
-from coreutils.currency import (fetch_exchange_rates,
+from accpy.tests._shared import RUN_API_TEST, Patcher
+from accpy.coreutils.currency import (fetch_exchange_rates,
                                 get_exchange_rate,
                                 get_exchange_dict,
                                 build_exchange,
@@ -14,7 +14,7 @@ from coreutils.currency import (fetch_exchange_rates,
 
 #region ============================ utils  ====================================
 
-TEST_MODULE = 'coreutils.currency'
+TEST_MODULE = 'accpy.coreutils.currency'
 
 def funcpatch(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)

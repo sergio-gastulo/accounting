@@ -8,9 +8,9 @@ from sqlalchemy import true, and_, select
 from sqlalchemy.sql.elements import ColumnElement
 from pandas import Period
 
-from classes.model import Record
-from coreutils.parser.dates import parse_date
-from interfaces.db.sql import (ParseSQLError,
+from accpy.classes.model import Record
+from accpy.coreutils.parser.dates import parse_date
+from accpy.interfaces.db.sql import (ParseSQLError,
                                ordering_query,
                                string_query,
                                date_query,
@@ -18,11 +18,11 @@ from interfaces.db.sql import (ParseSQLError,
                                parse_semantic_query,
                                kwargs_date_query,
                                sql_kwargs_query,)
-from tests._shared import (TODAY,
+from accpy.tests._shared import (TODAY,
                            Patcher,)
 
 
-TEST_MODULE = 'interfaces.db.sql'
+TEST_MODULE = 'accpy.interfaces.db.sql'
 def patch(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)
 

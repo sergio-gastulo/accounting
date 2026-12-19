@@ -7,10 +7,10 @@ from matplotlib.colors import to_rgb
 from sqlalchemy.sql import functions, func
 from sqlalchemy import Label
 
-from coreutils.typing import (RGBType,
+from accpy.coreutils.typing import (RGBType,
                               CurrencyAmountType)
-from classes.context import ctx
-from classes.model import Record
+from accpy.classes.context import ctx
+from accpy.classes.model import Record
 
 
 #region ========================== constants  ==================================
@@ -22,8 +22,12 @@ MATPLOTLIB_DAY_FORMAT = '%B %d, %Y'
 YEAR_MONTH_PERIOD_COL: Label[str] = func \
                                     .strftime(PERIOD_FORMAT, Record.date) \
                                     .label(PERIOD_COL_LABEL)
-INCLUDING_INFLOW = Record.category.in_(ctx.inflow_categories)
+
 TOTAL_AMOUNT_COL = functions.sum(Record.amount).label(Record.amount.key)
+
+
+def get_inflow_categories():
+    return Record.category.in_(ctx.inflow_categories)
 
 
 class PlotError(Exception):
@@ -31,22 +35,6 @@ class PlotError(Exception):
 
 
 #endregion =====================================================================
-
-
-def set_configs() -> None:
-    """Load from ctx.matplotlib and set it."""
-    
-    if (fontfamily := ctx.matplotlib.get('fontfamily')) : 
-        plt.rcParams['font.family'] = fontfamily
-
-    if (fontsize := ctx.matplotlib.get('fontsize')) : 
-        plt.rcParams['font.size'] = fontsize
-
-
-def dark() -> None:
-    """Sets matplotlib darkmode at evaluation time."""
-    plt.style.use('dark_background')
-
 
 def get_bkgcolor() -> RGBType:
     return to_rgb(plt.rcParams["figure.facecolor"])

@@ -4,16 +4,16 @@ from typing import Callable
 
 from sqlalchemy.orm import Session
 
-from classes.model import (Entity,
+from accpy.classes.model import (Entity,
                                Record,
                                Conversion,)
-from coreutils.prompt import (prompt_date_operation,
+from accpy.coreutils.prompt import (prompt_date_operation,
                                   prompt_arithmetic_operation,
                                   prompt_currency,
                                   prompt_double_currency,
                                   prompt_category_from_keybinds,)
-from classes.context import ctx
-from tests._shared import (Patcher,
+from accpy.classes.context import ctx
+from accpy.tests._shared import (Patcher,
                            TODAY,
                            patch_builtin,
                            session_mocker,
@@ -21,7 +21,7 @@ from tests._shared import (Patcher,
 
 #region ============================ header ====================================
 
-TEST_MODULE = 'classes.model'
+TEST_MODULE = 'accpy.classes.model'
 def patch(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)
 

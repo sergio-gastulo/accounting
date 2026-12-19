@@ -13,19 +13,19 @@ from sqlalchemy import (select,
                         not_, 
                         extract,)
 
-from classes.context import ctx
-from classes.model import Record
-from interfaces.db.dataframe import pprint_df
-from coreutils.parser.dates import parse_period, parse_date
-from coreutils.typing import (ValidDateArgument,
+from accpy.classes.context import ctx
+from accpy.classes.model import Record
+from accpy.interfaces.db.dataframe import pprint_df
+from accpy.coreutils.parser.dates import parse_period, parse_date
+from accpy.coreutils.typing import (ValidDateArgument,
                               MetadataType,
                               NumericType,
                               ParsablePeriod,
                               EntityFilter,)
 
-from .shared import (INCLUDING_INFLOW,
-                     TOTAL_AMOUNT_COL,
+from .shared import (TOTAL_AMOUNT_COL,
                      MATPLOTLIB_DAY_FORMAT,
+                     get_inflow_categories,
                      sum_currencies,
                      get_bkgcolor,
                      negatecolor,
@@ -241,7 +241,7 @@ def fetch_barchart_data(
                 Record.category,
                 TOTAL_AMOUNT_COL)
         .where(*by_datefilter(datearg),
-               not_(INCLUDING_INFLOW))
+               not_(get_inflow_categories()))
         .group_by(Record.currency, 
                   Record.category))
     

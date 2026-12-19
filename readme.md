@@ -64,6 +64,8 @@ It defines a list of categories. Each category contains basic metadata, and opti
 Check [fields-example.json](/config/fields-example.json) for an up-to-date example.
 
 ## **TODO**
+- Full [`accounting.psm1`](/accounting.psm1) rewrite of functions.
+	- Deprecate SQLite and Python installation functions.
 - Implement `__main__.py` instead of that stupid `main.py`.
 	This will also allow some sort of `cli.py` argparsed call.
 - `Currency` and `Category` should be new exposed clases that have internal connections to db.
@@ -76,10 +78,13 @@ Check [fields-example.json](/config/fields-example.json) for an up-to-date examp
 - `fopen` could also resolve `acccli` to `accounting` or `src`.
 - Increase number of configurations to be propagated across the entire codebase.
 - Test `plot` interface.
+	- If importing modules directly, be aware of `__init__.py`.
 - Start working on the CLI instead of relying on the REPL (support both though).
 - Maybe implement backup function that can be called from Python REPL.
 - `parse_from_dict` (if existent) is failing for nested dictionaries.
 	- This will become useless after the Category migration so... leave it on queue.
+- Have plotting share state (classes). Despite being cheap to query on the fly, saving data can help reduce delay in some plots.
+	- One could think of a better method for printing state as well.
 
 ### User Compatible TODOs
 TODOs that would be useful if this project became an application for other people.

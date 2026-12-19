@@ -5,9 +5,9 @@ from sqlalchemy import Select, select, update
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
-from classes.context import ctx
-from classes.model import Record, Conversion
-from coreutils.functools import type_check
+from accpy.classes.context import ctx
+from accpy.classes.model import Record, Conversion
+from accpy.coreutils.functools import type_check
 
 from .sql import (parse_semantic_query,
                   sql_kwargs_query,)

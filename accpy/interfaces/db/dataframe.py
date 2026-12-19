@@ -5,7 +5,7 @@ from pandas.api.types import (is_numeric_dtype,
                               is_string_dtype,
                               is_datetime64_any_dtype,
                               is_integer_dtype,)
-from classes.model import Record
+from accpy.classes.model import Record
 
 
 DATE_YEAR_FORMAT = '%B %dth, %Y'

@@ -1,12 +1,12 @@
 from unittest import TestCase
 
-from coreutils.colors import (convert_rgb,
+from accpy.coreutils.colors import (convert_rgb,
                               check_colors,
                               askcolor)
-from tests._shared import Patcher
+from accpy.tests._shared import Patcher
 
 
-TEST_MODULE = "coreutils.colors"
+TEST_MODULE = 'accpy.coreutils.colors'
 def patch(f):
     return Patcher(TEST_MODULE, f)
 

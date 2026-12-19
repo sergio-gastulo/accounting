@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 from datetime import date
 
 from sqlalchemy import Engine, create_engine
-from classes.model import Base
+from accpy.classes.model import Base
 
 
 #region ========================== variables ===================================

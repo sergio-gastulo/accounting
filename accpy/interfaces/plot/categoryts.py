@@ -6,10 +6,10 @@ from sqlalchemy import select, func, Label
 
 from matplotlib.dates import DateFormatter
 
-from coreutils.typing import FrequencyType
-from coreutils.prompt import prompt_category_from_keybinds
-from classes.context import ctx
-from classes.model import Record
+from accpy.coreutils.typing import FrequencyType
+from accpy.coreutils.prompt import prompt_category_from_keybinds
+from accpy.classes.context import ctx
+from accpy.classes.model import Record
 from .timeseries import plot
 from .shared import (PERIOD_COL_LABEL, 
                      YEAR_MONTH_PERIOD_COL, 

@@ -8,9 +8,9 @@ It's okay if most of them are just wrappers.
 from pathlib import Path
 import __main__
 
-from classes.context import ctx
-from classes.model import Entity
-from coreutils.file import file_open
+from accpy.classes.context import ctx
+from accpy.classes.model import Entity
+from accpy.coreutils.file import file_open
 
 
 def fopen(p: Path) -> Path:

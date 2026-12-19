@@ -1,12 +1,12 @@
 import sys
 from pathlib import Path
 
-from pkg.classes.context import ctx
+from accpy.classes.context import ctx
 
-from pkg.coreutils.help import acccli
-from pkg.coreutils.parser.dates import (parse_date as pdate,
+from accpy.coreutils.help import acccli
+from accpy.coreutils.parser.dates import (parse_date as pdate,
                                         parse_period as pperiod)
-from pkg.interfaces.independent import (fopen,
+from accpy.interfaces.independent import (fopen,
                                         convert_currency as convcurr,
                                         list_classinfo_vars)
 
@@ -18,8 +18,8 @@ def load_db_api_module(*args) -> None:
     ctx.set(*args)
 
     # populate global namespace from db_api
-    from pkg.classes.model import Record, Conversion
-    from pkg.interfaces.db.sqlpandas import fetch
+    from accpy.classes.model import Record, Conversion
+    from accpy.interfaces.db.sqlpandas import fetch
 
     def load():
         load_plot_module(*args)
@@ -41,21 +41,17 @@ def load_plot_module(*args) -> None:
         ctx.set(*args)
         ctx.set_plot()
     
-    from pkg.interfaces.plot import (barchart_by_datefilter, 
+    from accpy.interfaces.plot import (barchart_by_datefilter, 
                                      category_time_series, 
                                      savings_plot, 
                                      scattered_outflow, 
-                                     set_configs,  
-                                     dark,
                                      plot)
-    set_configs()
-    dark()
+    ctx.set_matplotlib()
     exposed = {
         "p1": barchart_by_datefilter,
         "p2": scattered_outflow,
         "p3": category_time_series,
         "sp": savings_plot,
-        "dark": dark,
         "plot": plot
     }
     globals().update(exposed)

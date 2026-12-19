@@ -9,27 +9,37 @@ from datetime import date
 from pandas import Period
 from sqlalchemy.engine.base import Engine
 from sqlalchemy import create_engine
+import matplotlib.pyplot as plt
 
-from coreutils.paths import APPLICATION_CACHED_DIRECTORY
-from coreutils.typing import (FieldDictType,
+
+from accpy.coreutils.paths import APPLICATION_CACHED_DIRECTORY
+from accpy.coreutils.typing import (FieldDictType,
                               KeybindDictType,
                               ExchangeDictType,
                               StrDict,
                               CurrencyColorDictionary)
-from coreutils.jops import jopen, jdump
-from coreutils.file import (SHA256Error,
+from accpy.coreutils.jops import jopen, jdump
+from accpy.coreutils.file import (SHA256Error,
                             sha256,
                             check_editor,
                             rmdir,)
-from coreutils.dictops import (import_fields,
+from accpy.coreutils.dictops import (import_fields,
                                pprint_categories,
                                fetch_keybind_dict,
                                fetch_category_dictionary,)
-from coreutils.prompt import (prompt_currency,
+from accpy.coreutils.prompt import (prompt_currency,
                               prompt_category_from_keybinds)
-from coreutils.currency import (to_currency,
+from accpy.coreutils.currency import (to_currency,
                                 get_exchange_dict)
-from coreutils.colors import fg, check_colors
+from accpy.coreutils.colors import fg, check_colors
+
+
+DEFAULT_JSON_CACHE_PATH = APPLICATION_CACHED_DIRECTORY / "state.json"
+
+# rough sketch of serialization, for write assistance
+type JSONSerializable = (list | int | float | bool | None |
+                         list[JSONSerializable] | 
+                         dict[str | JSONSerializable])
 
 
 def to_engine(engineurl: str | Path | None) -> Engine:
@@ -41,6 +51,46 @@ def to_engine(engineurl: str | Path | None) -> Engine:
     if 'sqlite' in engineurl:
         return create_engine(engineurl)
     return create_engine(f"sqlite:///{engineurl}")
+
+
+def _load_from_cache(
+        path: Path = DEFAULT_JSON_CACHE_PATH
+) -> JSONSerializable:
+    """
+    Loads from `path` into a `json`. Verifies that path hasn't changed via 
+    SHA256.
+    """
+    
+    if not path.exists():
+        raise FileNotFoundError(f"Path {path} does not exist.")
+    
+    # compute current sha and fetch data
+    cached_dict = jopen(path)
+    data = cached_dict["data"]
+    current_config_sha = sha256(data["config_path"])
+    current_fields_sha = sha256(data["fields_path"])
+
+    # ensure sha256 match
+    err = []
+    if current_config_sha != (expected := cached_dict["config-sha256"]):
+        err.append(f"expected {expected}, got {current_config_sha}.")
+    if current_fields_sha != (expected := cached_dict["fields-sha256"]):
+        err.append(f"expected {expected}, got {current_fields_sha}.")
+    if err:
+        raise SHA256Error(f"Mismatches:\n{"\n".join(err)}.")
+    return data
+
+
+def _delete_cache(force = False):
+    if not force:
+        print(
+            f"{fg.red}Warning: you will lose these files completely.{fg.reset}"
+            "In order to actually delete cache, please set force=False."
+        )
+        return
+
+    rmdir(APPLICATION_CACHED_DIRECTORY)
+    print(f"All files in {APPLICATION_CACHED_DIRECTORY} have been removed.")
 
 
 @dataclass
@@ -79,7 +129,7 @@ class AccountingContext:
         return '\n'.join(strs)
     
 
-    def load_from_cache(
+    def _set_from_cache(
             self
     ) -> None:
         """
@@ -87,29 +137,10 @@ class AccountingContext:
 
         Notes
         -----
-        - Checks SHA256 sum from config_path and fields_path before updating.
+        - Relies on `_load_from_cache()`.
         """
-        # load state / cache
-        name        = "state.json"
-        state_path  = APPLICATION_CACHED_DIRECTORY / name
-        if not state_path.exists():
-            raise FileNotFoundError(f"Path {state_path} does not exist.")
-        
-        # compute current sha and fetch data
-        cached_dict = jopen(state_path)
-        data = cached_dict["data"]
-        current_config_sha = sha256(data["config_path"])
-        current_fields_sha = sha256(data["fields_path"])
 
-        # ensure sha256 match
-        err = []
-        if current_config_sha != (expected := cached_dict["config-sha256"]):
-            err.append(f"expected {expected}, got {current_config_sha}.")
-        if current_fields_sha != (expected := cached_dict["fields-sha256"]):
-            err.append(f"expected {expected}, got {current_fields_sha}.")
-        if err:
-            raise SHA256Error(f"Mismatches:\n{"\n".join(err)}.")
-        
+        data = _load_from_cache()        
         # load to self and wrap attrs
         self.__dict__.update(data)
         self.config_path = Path(self.config_path)
@@ -123,35 +154,14 @@ class AccountingContext:
 
     def delete_cache(self, force: bool = False):
         """Removes all files in APPLICATION_CACHED_DIRECTORY."""
-        if not force:
-            warning_ = "Warning: you will lose these files completely."
-            print(f"{fg.red}{warning_}{fg.reset}"
-                  "In order to actually delete cache, please set force=False.")
-            return None
-
-        rmdir(APPLICATION_CACHED_DIRECTORY)
-        print(f"All files in {APPLICATION_CACHED_DIRECTORY} have been removed.")
+        _delete_cache()
 
 
-    def set(
+    def _set_from_config(
             self,
-            config_path : Path, 
-            fields_path : Path
-    ) -> None:
-        """Sets minimal configurations to run acccli in db mode."""
-        # try to fetch from cache
-        try:
-            self.load_from_cache()
-            print("Sucessfully loaded ctx.fields from cache.")
-            return None
-        except (SHA256Error, FileNotFoundError) as e:
-            print(f"Could not load from cache in " 
-                  f"'{APPLICATION_CACHED_DIRECTORY}'."
-                  f"{repr(e)}"
-                  f"Instead, re-fetching all data from standard configurations."
-                  f"If the configurations are loaded as expected," 
-                  f"consider running ctx.to_cache() to save changes.")
-
+            config_path: Path,
+            fields_path: Path,
+    ):
         config = jopen(config_path)
 
         if (path := Path(config_path)).exists():
@@ -170,6 +180,26 @@ class AccountingContext:
                                                 quiet=True)
         self.keybinds = fetch_keybind_dict(self.fields)
         self.categories_dict = fetch_category_dictionary(self.fields)
+
+
+    def set(
+            self,
+            config_path : Path, 
+            fields_path : Path
+    ) -> None:
+        """Sets minimal configurations to run acccli in db mode."""
+        # try to fetch from cache
+        try:
+            self._set_from_cache()
+            print("Sucessfully loaded ctx.fields from cache.")
+        except (SHA256Error, FileNotFoundError) as e:
+            print(f"Could not load from cache in " 
+                  f"'{APPLICATION_CACHED_DIRECTORY}'."
+                  f"{repr(e)}"
+                  f"Instead, re-fetching all data from standard configurations."
+                  f"If the configurations are loaded as expected," 
+                  f"consider running ctx.to_cache() to save changes.")
+            self._set_from_config(config_path, fields_path)
 
 
     def set_plot(self) -> None:
@@ -205,6 +235,18 @@ class AccountingContext:
         self.period = Period(date.today(), 'M')
         self.matplotlib = config.get("matplotlib")
 
+    def set_matplotlib(self) -> None:
+        """
+        Set supported `matlotlib` configurations.
+        """
+        if (fontfamily := self.matplotlib.get('fontfamily')) : 
+            plt.rcParams['font.family'] = fontfamily
+
+        if (fontsize := self.matplotlib.get('fontsize')) : 
+            plt.rcParams['font.size'] = fontsize
+
+        plt.style.use("dark_background")
+
 
     def update_exchange(self) -> None:
         """Force updates to self.exchange_dictionary."""
@@ -215,7 +257,7 @@ class AccountingContext:
               "want to run `ctx.to_cache()` in order to save changes.")
 
 
-    def to_cache(self, path : Optional[Path] = None) -> None:
+    def to_cache(self, path: Optional[Path] = None) -> None:
         """
         Saves current ctx state to a json file.
 
@@ -232,7 +274,7 @@ class AccountingContext:
             name = "state.json"
             path = APPLICATION_CACHED_DIRECTORY / name
             
-        # load state
+        # load state, .copy() since keys will be modified.
         save_dict = self.__dict__.copy()
 
         # manually update unserializable

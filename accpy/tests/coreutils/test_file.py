@@ -3,16 +3,16 @@ from unittest.mock import patch
 from typing import Callable
 from pathlib import Path
 
-from coreutils.file import (file_open,
+from accpy.coreutils.file import (file_open,
                             check_editor,
                             askeditor,)
-from coreutils.paths import (PROJECT_DIRECTORY,
+from accpy.coreutils.paths import (PROJECT_DIRECTORY,
                              PYTHON_MODULE)
-from tests._shared import (Patcher,
+from accpy.tests._shared import (Patcher,
                            patch_builtin,)
 
 
-TEST_MODULE = 'coreutils.file'
+TEST_MODULE = 'accpy.coreutils.file'
 def patchf(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)
 

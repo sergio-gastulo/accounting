@@ -1,9 +1,9 @@
 from unittest import TestCase, main
-from coreutils.functools import (success,
+from accpy.coreutils.functools import (success,
                                  softerror,
                                  early_return,
                                  type_check)
-from tests._shared import patch_builtin
+from accpy.tests._shared import patch_builtin
 
 
 class TestSuccess(TestCase):

@@ -3,8 +3,8 @@ import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.axes import Axes
 
-from classes.model import Record
-from classes.context import ctx
+from accpy.classes.model import Record
+from accpy.classes.context import ctx
 from .shared import (sum_currencies, 
                      get_config,
                      PlotError)

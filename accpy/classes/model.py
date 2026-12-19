@@ -10,12 +10,12 @@ from sqlalchemy.orm import (Mapped,
                             DeclarativeBase,
                             mapped_column,)
 
-from coreutils.prompt import (prompt_arithmetic_operation,
+from accpy.coreutils.prompt import (prompt_arithmetic_operation,
                               prompt_double_currency,
                               prompt_currency,
                               prompt_date_operation,
                               prompt_category_from_keybinds,)
-from coreutils.colors import fg
+from accpy.coreutils.colors import fg
 from .context import ctx
 
 

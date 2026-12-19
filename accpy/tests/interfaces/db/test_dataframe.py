@@ -5,18 +5,18 @@ import datetime
 
 import pandas as pd
 
-from interfaces.db.dataframe import (DATE_YEAR_FORMAT,
+from accpy.interfaces.db.dataframe import (DATE_YEAR_FORMAT,
                                      pprint_df,
                                      is_datetime,
                                      is_record_like,
                                      has_recordid,
                                      sanitize_df,
                                      get_date_pprint_format,)
-from tests._shared import (TODAY,
+from accpy.tests._shared import (TODAY,
                            Patcher,)
 
 
-TEST_MODULE = 'interfaces.db.dataframe'
+TEST_MODULE = 'accpy.interfaces.db.dataframe'
 def patchf(f, **kwargs):
     return Patcher(TEST_MODULE, f, **kwargs)
 

@@ -3,12 +3,13 @@ from sqlalchemy import select, case
 from sqlalchemy.sql import functions
 import matplotlib.pyplot as plt
 
-from classes.model import Record
-from classes.context import ctx
+from accpy.classes.model import Record
+from accpy.classes.context import ctx
 from .shared import (PERIOD_COL_LABEL, 
                      PERIOD_FORMAT,
                      YEAR_MONTH_PERIOD_COL, 
-                     raise_on_empty)
+                     raise_on_empty,
+                     get_inflow_categories)
 from .timeseries import plot
 
 
@@ -17,7 +18,7 @@ def fetch_savings_data() -> pd.DataFrame:
     """Quick `savings_plot` data fetcher."""
 
     # compute savings query
-    is_inflow = Record.category.in_(ctx.inflow_categories)
+    is_inflow = get_inflow_categories()
     flow = case((is_inflow, +1), else_=-1) * Record.amount
     savings = functions.sum(flow).label(Record.amount.key)
 

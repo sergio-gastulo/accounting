@@ -64,21 +64,36 @@ It defines a list of categories. Each category contains basic metadata, and opti
 Check [fields-example.json](/config/fields-example.json) for an up-to-date example.
 
 ## **TODO**
+- Implement `__main__.py` instead of that stupid `main.py`.
+	This will also allow some sort of `cli.py` argparsed call.
 - `Currency` and `Category` should be new exposed clases that have internal connections to db.
 	- To start working on `Category` refactorization, we should get rid off "keybinds" and start working on `prompt_toolkit`.
 	- This also fixes: definitely easier category manipulation in general (ORM insert delete update category from fields.json)
+	- Could also think of some sort of linked categories. This is, subcategories of categories to better recognize stuff.
 - expose all parsers with "p" prefix (e.g. parse_date -> pdate).
 	- All columns should have their own parsers (if any) exposed.
 	- Missing parse_category (we don't have one, but could be useful).
-
+- `fopen` could also resolve `acccli` to `accounting` or `src`.
+- Record Conversion should have their own "from_args" builder, they would basically behave as:
+	- Record.from_args(date, "currency USD", "description" | None)
+	- Conversion.from_args(date, "base", "target", "description" | None)
+- write on duplicate failed horrendously
+```
+sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) datatype mismatch
+[SQL: UPDATE cuentas SET id=?, date=?, amount=? WHERE cuentas.id = ?]
+[parameters: (None, '2025-11-30', 38.91, 2561)]
+(Background on this error at: https://sqlalche.me/e/20/gkpj)
+```
+	- The problem seems to be related to the fact that .duplicate() copies every attribute, instead of only columns...
+	- Should be fixed now
 - Increase number of configurations to be propagated across the entire codebase.
 - Test `plot` interface.
 - Start working on the CLI instead of relying on the REPL (support both though).
 - Maybe implement backup function that can be called from Python REPL.
+- `parse_from_dict` (if existent) is failing for nested dictionaries.
+- `Record.delete(int)` failed quite weirdly...
 
 ### User Compatible TODOs
-- date parsing could allow: `date.month = foo`-like filtering.
-	- Maybe allow period parsing as well in other functions ...?
 TODOs that would be useful if this project became an application for other people.
 - Provide toy files as examples.
 - Provide support for configuring paths from Command Line (probably openning File Browser?).

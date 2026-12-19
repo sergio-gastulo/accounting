@@ -74,24 +74,12 @@ Check [fields-example.json](/config/fields-example.json) for an up-to-date examp
 	- All columns should have their own parsers (if any) exposed.
 	- Missing parse_category (we don't have one, but could be useful).
 - `fopen` could also resolve `acccli` to `accounting` or `src`.
-- Record Conversion should have their own "from_args" builder, they would basically behave as:
-	- Record.from_args(date, "currency USD", "description" | None)
-	- Conversion.from_args(date, "base", "target", "description" | None)
-- write on duplicate failed horrendously
-```
-sqlalchemy.exc.IntegrityError: (sqlite3.IntegrityError) datatype mismatch
-[SQL: UPDATE cuentas SET id=?, date=?, amount=? WHERE cuentas.id = ?]
-[parameters: (None, '2025-11-30', 38.91, 2561)]
-(Background on this error at: https://sqlalche.me/e/20/gkpj)
-```
-	- The problem seems to be related to the fact that .duplicate() copies every attribute, instead of only columns...
-	- Should be fixed now
 - Increase number of configurations to be propagated across the entire codebase.
 - Test `plot` interface.
 - Start working on the CLI instead of relying on the REPL (support both though).
 - Maybe implement backup function that can be called from Python REPL.
 - `parse_from_dict` (if existent) is failing for nested dictionaries.
-- `Record.delete(int)` failed quite weirdly...
+	- This will become useless after the Category migration so... leave it on queue.
 
 ### User Compatible TODOs
 TODOs that would be useful if this project became an application for other people.

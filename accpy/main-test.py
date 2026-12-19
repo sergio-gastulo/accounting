@@ -18,6 +18,10 @@ if __name__ == "__main__":
     sys.argv.append(flag)
     main()
     # ctx.engine = create_engine(config["DB_PATH"])  # testing
-
-    from pkg.interfaces.plot import savings_plot
-    savings_plot()
+    from pkg.classes.model import Record, Conversion
+    # rec = Conversion.from_args(0, "1 eur -> 200 USD", "hey there")
+    rec = Record.from_args(0, "1 eur", "hey there")
+    print(rec)
+    from pkg.coreutils.prompt import prompt_double_currency
+    # money = prompt_double_currency("USD", "1 eur")
+    # print(money)

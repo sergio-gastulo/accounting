@@ -1,4 +1,5 @@
 import datetime
+from collections.abc import Iterable
 
 from sqlalchemy import (String,
                         Date,
@@ -6,8 +7,8 @@ from sqlalchemy import (String,
                         Engine,)
 from sqlalchemy.orm import (Mapped,
                             Session,
-                            mapped_column,
-                            declarative_base,)
+                            DeclarativeBase,
+                            mapped_column,)
 
 from pkg.coreutils.prompt import (prompt_arithmetic_operation,
                                   prompt_double_currency,
@@ -22,7 +23,9 @@ PRINT_ON_WRITE_DEFAULT = False
 MAX_NUMBER_LENGTH = 10
 MAX_DECIMAL_LENGTH = 2
 CURRENCY_ISO_FORMAT_LENGTH = 3
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    pass
 
 
 class Entity:
@@ -81,8 +84,10 @@ class Entity:
         return new
 
     @classmethod
-    def get(cls, id_: int):
+    def get(cls, id_: int | Iterable[int]):
         """Get an entity by `id`."""
+        if isinstance(id_, Iterable):
+            return (cls.get(i) for i in id_)
         if not isinstance(id_, int):
             raise TypeError(f"Argument {id_=!r} is not an integer.")
         with Session(ctx.engine) as session:
@@ -115,14 +120,14 @@ class Record(Base, Entity):
     category: Mapped[str]
 
     @classmethod
-    def from_args(date_, pair: str, description=None, category=None):
-        amount, currenncy = prompt_double_currency(ctx.default_currency,
-                                                   pair)
-        new = Record(date=date_,
-                     amount=amount,
-                     currenncy=currenncy,
-                     description=description,
-                     category=category)
+    def from_args(cls, date_, pair: str, description=None, category=None):
+        amount, currency = prompt_double_currency(ctx.default_currency,
+                                                  pair)
+        new = cls(date=date_,
+                  amount=amount,
+                  currency=currency,
+                  description=description,
+                  category=category)
         return new
 
 
@@ -183,19 +188,18 @@ class Conversion(Base, Entity):
         return f"{self:i}"
 
     @classmethod
-    def from_args(date_, pair: str, description=None, category=None):
+    def from_args(cls, date_, pair: str, description=None):
         base, target = pair.split("->")
         base_amount, base_currency = prompt_double_currency(ctx.default_currency,
                                                             base)
         target_amount, target_currency = prompt_double_currency(ctx.default_currency,
-                                                            target)
-        new = Conversion(date=date_,
-                         base_amount=base_amount,
-                         base_currency=base_currency,
-                         target_amount=target_amount,
-                         target_currency=target_currency,
-                         description=description,
-                         category=category)
+                                                                target)
+        new = cls(date=date_,
+                  base_amount=base_amount,
+                  base_currency=base_currency,
+                  target_amount=target_amount,
+                  target_currency=target_currency,
+                  description=description)
         return new
     
     def get_rate(self) -> float:

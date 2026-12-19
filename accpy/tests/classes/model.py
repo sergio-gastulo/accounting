@@ -104,6 +104,9 @@ class TestEntity(TestCase):
         mcommit: MagicMock = session.commit
         mcommit.assert_called_once()
 
+    def test_is_instance_method_and_not_classmethod(self):
+        with self.assertRaises(TypeError):
+            Entity.delete()  
 
     def test_duplicate_flow(self):
         """Check that id is not returned on new object copy."""

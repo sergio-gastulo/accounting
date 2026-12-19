@@ -1,13 +1,13 @@
 from typing import Callable
 from unittest import TestCase
 from unittest.mock import call
-from pkg.coreutils.parser.arith_curr import (parse_arithmetic_operation,
+from coreutils.parser.arith_curr import (parse_arithmetic_operation,
                                              parse_currency,
                                              parse_double_currency,)
 from tests._shared import Patcher
 
 
-TEST_MODULE = 'pkg.coreutils.parser.arith_curr'
+TEST_MODULE = 'coreutils.parser.arith_curr'
 
 
 def patchthis(f: Callable | str, **kwargs) -> Patcher:

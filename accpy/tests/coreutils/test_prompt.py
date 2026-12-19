@@ -1,23 +1,23 @@
-from unittest import TestCase, skip
+from unittest import TestCase
 from unittest.mock import patch, MagicMock, call
 from typing import Callable
 from io import StringIO
 from datetime import date
 
-from pkg.coreutils.prompt import (softerror,
-                                  success,
-                                  main_loop,
-                                  prompt_arithmetic_operation,
-                                  prompt_category_from_keybinds,
-                                  prompt_currency,
-                                  prompt_date_operation,
-                                  prompt_double_currency,
-                                  get_from_nested_dict,)
+from coreutils.prompt import (softerror,
+                              success,
+                              main_loop,
+                              prompt_arithmetic_operation,
+                              prompt_category_from_keybinds,
+                              prompt_currency,
+                              prompt_date_operation,
+                              prompt_double_currency,
+                              get_from_nested_dict,)
 from tests._shared import (Patcher,
                            patch_builtin,)
 
 
-TEST_MODULE = 'pkg.coreutils.prompt'
+TEST_MODULE = 'coreutils.prompt'
 PATCH_STDOUT = patch('sys.stdout', new_callable=StringIO)
 
 def patchf(f: Callable | str, **kwargs) -> Patcher:

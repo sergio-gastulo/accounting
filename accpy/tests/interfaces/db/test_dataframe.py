@@ -5,18 +5,18 @@ import datetime
 
 import pandas as pd
 
-from pkg.interfaces.db.dataframe import (DATE_YEAR_FORMAT,
-                                         pprint_df,
-                                         is_datetime,
-                                         is_record_like,
-                                         has_recordid,
-                                         sanitize_df,
-                                         get_date_pprint_format,)
+from interfaces.db.dataframe import (DATE_YEAR_FORMAT,
+                                     pprint_df,
+                                     is_datetime,
+                                     is_record_like,
+                                     has_recordid,
+                                     sanitize_df,
+                                     get_date_pprint_format,)
 from tests._shared import (TODAY,
                            Patcher,)
 
 
-TEST_MODULE = 'pkg.interfaces.db.dataframe'
+TEST_MODULE = 'interfaces.db.dataframe'
 def patchf(f, **kwargs):
     return Patcher(TEST_MODULE, f, **kwargs)
 

@@ -4,15 +4,15 @@ import datetime
 
 from pandas import Period
 
-from pkg.coreutils.parser.dates import (parse_date,
-                                        parse_day,
-                                        parse_month,
-                                        parse_period,
-                                        get_date_tokens,)
+from coreutils.parser.dates import (parse_date,
+                                    parse_day,
+                                    parse_month,
+                                    parse_period,
+                                    get_date_tokens,)
 from tests._shared import (TODAY,
                            Patcher)
 
-TEST_MODULE = 'pkg.coreutils.parser.dates'
+TEST_MODULE = 'coreutils.parser.dates'
 def patchthis(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)
 

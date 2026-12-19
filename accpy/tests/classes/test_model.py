@@ -4,15 +4,15 @@ from typing import Callable
 
 from sqlalchemy.orm import Session
 
-from pkg.classes.model import (Entity,
+from classes.model import (Entity,
                                Record,
                                Conversion,)
-from pkg.coreutils.prompt import (prompt_date_operation,
+from coreutils.prompt import (prompt_date_operation,
                                   prompt_arithmetic_operation,
                                   prompt_currency,
                                   prompt_double_currency,
                                   prompt_category_from_keybinds,)
-from pkg.classes.context import ctx
+from classes.context import ctx
 from tests._shared import (Patcher,
                            TODAY,
                            patch_builtin,
@@ -21,7 +21,7 @@ from tests._shared import (Patcher,
 
 #region ============================ header ====================================
 
-TEST_MODULE = 'pkg.classes.model'
+TEST_MODULE = 'classes.model'
 def patch(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)
 
@@ -110,7 +110,7 @@ class TestEntity(TestCase):
 
     def test_duplicate_flow(self):
         """Check that id is not returned on new object copy."""
-        e = MockedEntity(id=2, foo=2)
+        e = MockedEntity(id=2, foo=2, anotherfoo=3)
         new = e.duplicate()
         self.assertEqual(new.foo, e.foo)
         self.assertIsNone(new.id)

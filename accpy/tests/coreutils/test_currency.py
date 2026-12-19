@@ -4,17 +4,17 @@ from typing import Callable
 from unittest.mock import patch
 
 from tests._shared import RUN_API_TEST, Patcher
-from pkg.coreutils.currency import (fetch_exchange_rates,
-                                    get_exchange_rate,
-                                    get_exchange_dict,
-                                    build_exchange,
-                                    fetch_exchange,
-                                    to_currency,)
+from coreutils.currency import (fetch_exchange_rates,
+                                get_exchange_rate,
+                                get_exchange_dict,
+                                build_exchange,
+                                fetch_exchange,
+                                to_currency,)
 
 
 #region ============================ utils  ====================================
 
-TEST_MODULE = 'pkg.coreutils.currency'
+TEST_MODULE = 'coreutils.currency'
 
 def funcpatch(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)

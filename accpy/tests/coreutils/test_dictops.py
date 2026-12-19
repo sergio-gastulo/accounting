@@ -3,8 +3,8 @@ from unittest.mock import patch
 import io
 import json
 
-from pkg.coreutils.jops import jopen
-from pkg.coreutils.dictops import (import_fields,
+from coreutils.jops import jopen
+from coreutils.dictops import (import_fields,
                                    get_help_dictionary,
                                    pprint_categories,
                                    fetch_keybind_dict,
@@ -13,7 +13,7 @@ from tests._shared import (TEST_FILE_DIRECTORY,
                            Patcher,)
 
 
-TEST_MODULE = "pkg.coreutils.dictops"
+TEST_MODULE = "coreutils.dictops"
 def patchf(f, **kwargs):
     return Patcher(TEST_MODULE, f, **kwargs)
 

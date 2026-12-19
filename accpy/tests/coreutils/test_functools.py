@@ -1,10 +1,9 @@
 from unittest import TestCase, main
-from pkg.coreutils.functools import (success,
-                                     softerror,
-                                     early_return,
-                                     type_check)
-from tests._shared import (Patcher,
-                           patch_builtin,)
+from coreutils.functools import (success,
+                                 softerror,
+                                 early_return,
+                                 type_check)
+from tests._shared import patch_builtin
 
 
 class TestSuccess(TestCase):

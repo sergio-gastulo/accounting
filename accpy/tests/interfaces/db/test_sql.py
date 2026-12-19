@@ -8,21 +8,21 @@ from sqlalchemy import true, and_, select
 from sqlalchemy.sql.elements import ColumnElement
 from pandas import Period
 
-from pkg.classes.model import Record
-from pkg.coreutils.parser.dates import parse_date
-from pkg.interfaces.db.sql import (ParseSQLError,
-                                   ordering_query,
-                                   string_query,
-                                   date_query,
-                                   sql_query,
-                                   parse_semantic_query,
-                                   kwargs_date_query,
-                                   sql_kwargs_query,)
+from classes.model import Record
+from coreutils.parser.dates import parse_date
+from interfaces.db.sql import (ParseSQLError,
+                               ordering_query,
+                               string_query,
+                               date_query,
+                               sql_query,
+                               parse_semantic_query,
+                               kwargs_date_query,
+                               sql_kwargs_query,)
 from tests._shared import (TODAY,
                            Patcher,)
 
 
-TEST_MODULE = 'pkg.interfaces.db.sql'
+TEST_MODULE = 'interfaces.db.sql'
 def patch(f: Callable | str, **kwargs) -> Patcher:
     return Patcher(TEST_MODULE, f, **kwargs)
 

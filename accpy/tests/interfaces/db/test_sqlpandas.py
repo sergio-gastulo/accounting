@@ -5,23 +5,23 @@ import datetime
 import pandas as pd
 from sqlalchemy import select, true
 
-from pkg.classes.model import Record
-from pkg.classes.context import ctx
-from pkg.interfaces.db.sql import (parse_semantic_query,
-                                   sql_kwargs_query,)
-from pkg.interfaces.db.dataframe import (has_recordid,
-                                         pprint_df,
-                                         sanitize_df)
-from pkg.interfaces.db.sqlpandas import (raw_update,
-                                         write,
-                                         sqlalchemy_fetch,
-                                         fetch,)
+from classes.model import Record
+from classes.context import ctx
+from interfaces.db.sql import (parse_semantic_query,
+                               sql_kwargs_query,)
+from interfaces.db.dataframe import (has_recordid,
+                                     pprint_df,
+                                     sanitize_df)
+from interfaces.db.sqlpandas import (raw_update,
+                                     write,
+                                     sqlalchemy_fetch,
+                                     fetch,)
 
 from tests._shared import (Patcher,
                            mem_engine)
 
 
-TEST_MODULE = 'pkg.interfaces.db.sqlpandas'
+TEST_MODULE = 'interfaces.db.sqlpandas'
 def patchf(f, **kwargs):
     return Patcher(TEST_MODULE, f, **kwargs)
 
